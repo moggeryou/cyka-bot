@@ -3,35 +3,35 @@ import time
 import random
 import feedparser
 import re
+from flask import Flask
+import threading
 
 BOT_TOKEN = '8836968982:AAH_Hoa6mAA3ZVbNwzMjKtvFwBKBKNTxSRY'
 TELEGRAM_API = f'https://api.telegram.org/bot{BOT_TOKEN}'
 
-# ===== МЕМНЫЕ ФРАЗЫ ДЛЯ МОЛОДЁЖНОГО СТИЛЯ =====
+# ===== МЕМНЫЕ ФРАЗЫ =====
 YOUTH_PHRASES = [
-    "😈 ну это просто пушка",
-    "🔥 краш дня",
-    "💀 я в шоке",
-    "👀 ну как так?",
-    "🤡 ахахах",
-    "🍿 самое вкусное",
-    "🫣 я не я",
-    "🥴 мои глаза",
-    "🧃 вот это вайб",
-    "💅 слишком красиво",
-    "🎧 звучит как план",
-    "🫦 ну краш",
-    "👾 читерство",
-    "✨ магия",
+    "✌️нищево",
+    "mogg",
+    "💀",
+    "👀",
+    "🤡",
+    "хажажахаэа",
+    "🐱",
+    "охае",
+    "ватафак",
+    "модномолодежно",
+    
 ]
 
+# ===== КАНАЛЫ =====
 channels = [
-    # ===== МОЛОДЁЖНЫЕ (ЮМОР, СПЛЕТНИ, ТРЕНДЫ) =====
+    # ===== МОЛОДЁЖНЫЕ =====
     {
         'name': '@bobszsz',
         'style': 'youth',
         'feeds': ['https://www.starhit.ru/export/rss/'],
-        'emoji': ['😈', '🔥', '💀', '👀', '🍿'],
+        'emoji': ['🤡', '🔥', '💀', '👀', '🤮'],
         'tags': ['#сплетни', '#звезды', '#хайп'],
         'poll': {'question': 'Кто сегодня в топе кринжа?', 'options': ['Морген', 'Собчак', 'Миро', 'Свой вариант']}
     },
@@ -39,7 +39,7 @@ channels = [
         'name': '@radostlio',
         'style': 'youth',
         'feeds': ['https://www.adme.ru/rss.xml'],
-        'emoji': ['😭', '🤡', '👀', '🫣', '🗿'],
+        'emoji': ['😭', '🫩', '👀', '🫣', '😑'],
         'tags': ['#жиза', '#истории', '#смешно'],
         'poll': {'question': 'Такое было?', 'options': ['Да', 'Нет', 'Почти', 'Стыдно']}
     },
@@ -47,7 +47,7 @@ channels = [
         'name': '@patryry',
         'style': 'youth',
         'feeds': ['https://www.psychologies.ru/feed/'],
-        'emoji': ['😂', '🤣', '😭', '💀', '🔥'],
+        'emoji': ['☠️', '🤣', '🤡', '💀', '🔥'],
         'tags': ['#мемы', '#кринж', '#жиза'],
         'poll': {'question': 'Мем дня?', 'options': ['Грустный кот', 'Плачущий Джей', 'Белый медведь', 'Лягушка']}
     },
@@ -55,7 +55,7 @@ channels = [
         'name': '@expert_na_minimalkah',
         'style': 'youth',
         'feeds': ['https://bash.im/rss/'],
-        'emoji': ['🤪', '😎', '🔥', '💀', '👽'],
+        'emoji': ['✌️', '😹', '🔥', '💀', '🤡'],
         'tags': ['#юмор', '#москва', '#выживание'],
         'poll': {'question': 'Как выжить в Москве?', 'options': ['Кофе', 'Метро', 'Друзья', 'Уехать']}
     },
@@ -75,8 +75,8 @@ channels = [
         'tags': ['#отношения', '#кринж', '#жиза'],
         'poll': {'question': 'Уровень драмы?', 'options': ['Тишина', 'Средне', 'Высокий', 'Звезда сериала']}
     },
-    
-    # ===== ВЗРОСЛЫЕ (БИЗНЕС, ПСИХОЛОГИЯ, ТЕХНОЛОГИИ) =====
+
+    # ===== ВЗРОСЛЫЕ =====
     {
         'name': '@Honest_1VPN',
         'style': 'adult',
@@ -137,7 +137,7 @@ channels = [
         'name': '@otnashena',
         'style': 'adult',
         'feeds': ['https://www.psychologies.ru/feed/'],
-        'emoji': ['❤️', '💔', '🫂'],
+        'emoji': ['❤️', '💔', ],
         'tags': ['#отношения', '#психология'],
         'poll': {'question': 'Основа отношений?', 'options': ['Доверие', 'Уважение', 'Цели', 'Другое']}
     },
@@ -167,6 +167,7 @@ channels = [
     }
 ]
 
+# ===== ФУНКЦИИ =====
 def clean_summary(text):
     return re.sub(r'<[^>]+>', '', text)[:300]
 
@@ -207,6 +208,7 @@ def send_poll(chat_id, question, options):
     except:
         return False
 
+# ===== ОСНОВНОЙ ЦИКЛ =====
 def main_loop():
     posted = set()
     while True:
@@ -224,14 +226,13 @@ def main_loop():
                         for entry in feed.entries[:1]:
                             if entry.link in posted:
                                 continue
-                            
+
                             title = f"{get_emoji(channel['emoji'])} {entry.title}"
                             summary = clean_summary(entry.summary) if hasattr(entry, 'summary') else ''
                             link = entry.link
                             image = get_image(entry)
                             tags = ' '.join(channel['tags'])
-                            
-                            # ===== РАЗНЫЙ ТОН В ЗАВИСИМОСТИ ОТ СТИЛЯ =====
+
                             if channel['style'] == 'youth':
                                 meme = random.choice(YOUTH_PHRASES)
                                 text = f"{title}\n\n{summary}\n\n{meme}\n\n🔗 {link}\n\n{tags}"
@@ -254,20 +255,15 @@ def main_loop():
             print(f"❌ Критическая ошибка: {e}")
             time.sleep(60)
 
-if __name__ == '__main__':
-    print("🚀 Бот запущен. Гибридный стиль включён.")
-    main_loop()
-from flask import Flask
-import threading
-
+# ===== FLASK-ЗАГЛУШКА =====
 app = Flask(__name__)
 
 @app.route('/')
 def home():
     return "Бот работает!"
 
+# ===== ЗАПУСК =====
 if __name__ == '__main__':
-    # Запускаем бота в отдельном потоке
+    print("🚀 Бот запущен. Гибридный стиль включён.")
     threading.Thread(target=main_loop, daemon=True).start()
-    # Запускаем Flask-сервер на порту 10000
     app.run(host='0.0.0.0', port=10000)
