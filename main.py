@@ -1,77 +1,37 @@
 import requests
-import time
-import random
 from flask import Flask
-import threading
 
 app = Flask(__name__)
 
 BOT_TOKEN = '8836968982:AAH_Hoa6mAA3ZVbNwzMjKtvFwBKBKNTxSRY'
 TELEGRAM_API = f'https://api.telegram.org/bot{BOT_TOKEN}'
 
-# ===== ТЕСТОВЫЕ КАНАЛЫ (все твои 17, но мы проверим первый) =====
-TEST_CHANNELS = [
-    '@Honest_1VPN',
-    '@stydensvv',
-    '@bobszsz',
-    '@radostlio',
-    '@sochialso',
-    '@malliebali',
-    '@tvoilaxak',
-    '@krippaaif',
-    '@geyilig',
-    '@ttemnaya_komnata',
-    '@otnashena',
-    '@patryry',
-    '@depozit20',
-    '@expert_na_minimalkah',
-    '@mozg_vkluchi',
-    '@kotdyrova',
-    '@internetdemo'
-]
+# ===== ТЕСТОВЫЙ КАНАЛ (ТОЛЬКО ОДИН) =====
+TEST_CHANNEL = '@Honest_1VPN'  # Можешь заменить на любой свой
 
-# ===== ТЕСТОВЫЕ СООБЩЕНИЯ =====
-TEST_MESSAGES = [
-    "🔥 ТЕСТ: Бот работает! Червячок-слезарио в деле!",
-    "🐛 Если ты это видишь — значит, мы победили!",
-    "🚀 Тестовый пост от червячка. Всё работает!",
-    "💀 Мемы 2026: червячки-слезарио на связи!",
-]
+# ===== ТЕСТОВОЕ СООБЩЕНИЕ =====
+TEST_MESSAGE = "🐛 Тестовый пост от червячка! Если ты это видишь — бот работает!"
 
-def send_test_post():
-    """Отправляет случайное тестовое сообщение в первый канал"""
+def send_post():
+    """Отправляет одно тестовое сообщение"""
+    print("📤 Отправка тестового поста...")
     try:
-        channel = random.choice(TEST_CHANNELS)
-        text = random.choice(TEST_MESSAGES)
         url = f'{TELEGRAM_API}/sendMessage'
-        payload = {'chat_id': channel, 'text': text}
+        payload = {'chat_id': TEST_CHANNEL, 'text': TEST_MESSAGE}
         response = requests.post(url, json=payload, timeout=10)
-        print(f"✅ Тестовый пост в {channel}: {response.status_code}")
+        print(f"✅ Результат: {response.status_code}")
+        print(f"📄 Ответ: {response.text}")
         return True
     except Exception as e:
-        print(f"❌ Ошибка тестового поста: {e}")
+        print(f"❌ Ошибка: {e}")
         return False
 
-def test_loop():
-    """Быстрый цикл — постит каждые 5 минут, без засыпания на 4 часа"""
-    print("🔄 Тестовый цикл запущен! Посты будут каждые 5 минут.")
-    
-    # Сразу отправляем первый пост
-    send_test_post()
-    
-    # Затем постим каждые 5 минут
-    while True:
-        time.sleep(300)  # 5 минут
-        send_test_post()
-
-# ===== FLASK-ЗАГЛУШКА =====
 @app.route('/')
 def home():
-    return "Тестовый бот работает! 🐛"
+    # Отправляем пост при первом заходе на сайт
+    send_post()
+    return "Тестовый бот отработал! Проверь канал и логи."
 
 if __name__ == '__main__':
-    print("🚀 ТЕСТОВЫЙ БОТ ЗАПУЩЕН! ПОСТЫ КАЖДЫЕ 5 МИНУТ.")
-    # Запускаем тестовый цикл в фоне
-    threading.Thread(target=test_loop, daemon=True).start()
-    # Запускаем Flask для Render
+    print("🚀 Тестовый бот запущен. Пост будет отправлен при первом запросе.")
     app.run(host='0.0.0.0', port=10000)
