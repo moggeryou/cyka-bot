@@ -257,3 +257,17 @@ def main_loop():
 if __name__ == '__main__':
     print("🚀 Бот запущен. Гибридный стиль включён.")
     main_loop()
+from flask import Flask
+import threading
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Бот работает!"
+
+if __name__ == '__main__':
+    # Запускаем бота в отдельном потоке
+    threading.Thread(target=main_loop, daemon=True).start()
+    # Запускаем Flask-сервер на порту 10000
+    app.run(host='0.0.0.0', port=10000)
